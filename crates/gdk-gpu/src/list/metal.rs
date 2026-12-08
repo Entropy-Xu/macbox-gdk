@@ -2111,6 +2111,10 @@ pub(crate) fn temporal_upscale(list: This, desc: &crate::external::TemporalUpsca
             mv_scale = ?desc.mv_scale,
             pre_exposure = desc.pre_exposure,
             sharpness = desc.sharpness,
+            near_plane = desc.near_plane,
+            far_plane = desc.far_plane,
+            fov_deg = desc.fov_deg,
+            delta_time = desc.delta_time,
             flags = format_args!("{:#x}", desc.flags),
             "MetalFX upscaling first dispatch"
         );
@@ -2146,6 +2150,7 @@ pub(crate) fn temporal_upscale(list: This, desc: &crate::external::TemporalUpsca
             desc.mv_scale,
             desc.pre_exposure,
             desc.sharpness,
+            [desc.near_plane, desc.far_plane, desc.fov_deg, desc.delta_time],
             desc.flags,
         );
         r.current.stream.barrier();
