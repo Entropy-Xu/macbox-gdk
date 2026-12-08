@@ -413,7 +413,11 @@ pub extern "C" fn __p___argc() -> *mut i32 {
             ARGC.store(argc, std::sync::atomic::Ordering::Relaxed);
             ARGC.as_ptr()
         }
+        // The host CRT is reached only on Windows (`files` is Windows-only).
+        #[cfg(windows)]
         None => crate::modules::files::host!("ucrtbase.dll", "__p___argc": extern "C" fn() -> *mut i32)(),
+        #[cfg(not(windows))]
+        None => std::ptr::null_mut(),
     }
 }
 
@@ -425,7 +429,11 @@ pub extern "C" fn __p___argv() -> *mut *mut *mut i8 {
             ARGV.store(argv, std::sync::atomic::Ordering::Relaxed);
             ARGV.as_ptr() as *mut *mut *mut i8
         }
+        // The host CRT is reached only on Windows (`files` is Windows-only).
+        #[cfg(windows)]
         None => crate::modules::files::host!("ucrtbase.dll", "__p___argv": extern "C" fn() -> *mut *mut *mut i8)(),
+        #[cfg(not(windows))]
+        None => std::ptr::null_mut(),
     }
 }
 
