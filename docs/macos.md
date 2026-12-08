@@ -63,6 +63,7 @@ This builds `target/metal/x86_64-unix/macbox_metal.so` and `target/metal/x86_64-
 | `MACBOX_METAL_STATS=1\|2\|3` | Hardware Metal profiler (`1`: counters, `2`: GPU pass timings, `3`: per-pipeline compute timing). At any level, a `metal frame times` line every 5 s lists each frame's present-to-present time in ms; the `metal frame summary` line always carries their p50/p95/p99, maximum and count over 100 ms |
 | `MACBOX_WALK_PARTIAL=auto` | Opt-in: a wave64 compute program without atomics or LDS whose walk is not exact everywhere is opened only around the reads that opening makes exact, when that hands another lane's value over and leaves the walked code exact (unset: such programs translate as they stand). Part of the translation cache key, so changing it re-translates once |
 | `MACBOX_TITLE_ARGV=1` | Give the title `argv` = its exe plus the arguments after `--`, in place of MacBox's own command line |
+| `MACBOX_METAL_FRAME_TRACE=1` | Log per-present CPU work, pending pipeline requests, and cumulative Metal archive counters |
 | `MACBOX_METAL_FPS_OVERLAY=0` | Disable the Metal present FPS HUD overlay |
 | `MACBOX_METAL_SAMPLED_MIP_DROP=0\|1\|2` | Omit up to two finest mip levels from eligible read-only compressed 2D textures at least 512 pixels wide and tall. Defaults to `0` (full detail). Values `1` and `2` lower texture detail to save device memory. Explicit texture copies materialize omitted levels on demand. |
 | `MACBOX_METAL_CACHE=<dir>` | Override sharded `MTLBinaryArchive` cache directory |
@@ -118,3 +119,20 @@ tools/macos/tests/query-directory.sh
 ```
 
 The probe checks continuation, end-of-directory, and restart when the Windows x64 caller leaves a nonzero padding byte next to the restart flag.
+
+### Per-present frame timing
+
+Set `MACBOX_LOG=info MACBOX_METAL_FRAME_TRACE=1` to emit a `metal frame trace`
+line per present after the first. `frame_us` measures the elapsed time between
+consecutive presents. `list_us` sums the time in instrumented command-list
+recording, including pipeline waits inside those calls. `pipeline_ready_us`
+measures requests that found an unfinished pipeline at entry. `submit_us`
+measures CPU time spent handing off nonempty command batches to Metal. Work on
+different threads can overlap, and events near the sampling boundary can appear
+in the adjacent interval. These sums need not add up to `frame_us`.
+
+`archive_hits_total` and `archive_misses_total` are process totals. A run with
+no archive shards to read can compile pipelines without recording archive
+misses. `completed` is the latest completed Metal command-buffer serial.
+`MACBOX_METAL_STATS=1` also enables the bridge's long GPU-idle diagnostics,
+including the elapsed time between committing a buffer and its GPU start.
