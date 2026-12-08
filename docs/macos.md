@@ -66,6 +66,7 @@ This builds `target/metal/x86_64-unix/macbox_metal.so` and `target/metal/x86_64-
 | `MACBOX_METAL_NO_CACHE=1` | Disable `MTLBinaryArchive` persistence |
 | `MACBOX_METAL_SERIAL_COMPUTE=direct\|pipeline\|1\|0` | Compute encoder sync mode (default `direct`: barrier on direct-dispatch pipeline switches, indirect dispatches overlap until the title's barrier; `pipeline`: barrier on every pipeline switch; `1`: strict serial; `0`: concurrent) |
 | `MACBOX_METAL_PER_CB_RESIDENCY=0` | Attach `MTLResidencySet` to `MTLCommandQueue` instead of per command buffer via `useResidencySet:` (default per-CB) |
+| `MACBOX_PHYSICAL_MAP_STATS=0\|1` | `1`: log a `physical section mapping` line per XMem physical-page section every 5 s while the title maps pages: MiB mapped now, peak and ever mapped, and how many 64 MiB and 256 MiB chunks hold a mapped page now and at peak (default `0`). |
 | `MACBOX_METAL_RT_COMPRESS=1` | Omit speculative `MTLTextureUsageShaderWrite` on pure render targets so Apple7–9 GPUs retain lossless TBDR render-target compression |
 | `MACBOX_METAL_MESH_RECORDS_1D=0\|1` | Indirect mesh records whose x group count is nonzero run as `(x, 1, 1)` even when the record leaves y or z at 0 (default `1`); `0` restores the earlier rule, under which such a record ran empty |
 | `MACBOX_METAL_FAST_IR=0\|1\|2` | Metal Shader Converter instrumentation level (`tools/macos/run.sh` defaults to `1`: drops loop-yield / redundant bounds checks while keeping LOD clamps, position invariance, and coherent views) |
