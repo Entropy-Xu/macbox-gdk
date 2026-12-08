@@ -136,6 +136,9 @@ pub(crate) struct LayerArgs {
     pub(crate) ok: u64,
     pub(crate) width: u64,
     pub(crate) height: u64,
+    /// In: 1 keeps the layer's own scale, 0 takes the window's
+    /// (`metal::keep_layer_scale`).
+    pub(crate) keep_scale: u64,
     pub(crate) err: [u8; 128],
 }
 
